@@ -1,0 +1,19 @@
+# gpsd-survey-mqtt environment configuration
+# Deploy to /etc/default/gpsd-survey-mqtt
+
+# MQTT broker
+MQTT_HOST=localhost
+MQTT_PORT=1883
+# MQTT_USER=
+# MQTT_PASS=
+
+# gpsd connection
+GPSD_HOST=localhost
+GPSD_PORT=2947
+
+# Device identification (used in MQTT topics and HA entity IDs)
+DEVICE_ID=gps_survey
+DEVICE_NAME="GPS Survey"
+
+# State directory (default: /var/lib/gpsd-survey via systemd StateDirectory)
+# STATE_DIR=/var/lib/gpsd-survey

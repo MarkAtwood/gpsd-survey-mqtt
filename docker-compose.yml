@@ -1,0 +1,21 @@
+services:
+  gpsd-survey:
+    build: .
+    container_name: gpsd-survey-mqtt
+    environment:
+      MQTT_HOST: ${MQTT_HOST:-localhost}
+      MQTT_PORT: ${MQTT_PORT:-1883}
+      MQTT_USER: ${MQTT_USER:-}
+      MQTT_PASS: ${MQTT_PASS:-}
+      GPSD_HOST: ${GPSD_HOST:-localhost}
+      GPSD_PORT: ${GPSD_PORT:-2947}
+      DEVICE_ID: ${DEVICE_ID:-gps_survey}
+      DEVICE_NAME: ${DEVICE_NAME:-GPS Survey}
+    volumes:
+      - gpsd-survey-data:/var/lib/gpsd-survey
+    restart: unless-stopped
+    # If gpsd is on the host, use host networking:
+    # network_mode: host
+
+volumes:
+  gpsd-survey-data:

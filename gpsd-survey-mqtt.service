@@ -1,0 +1,18 @@
+[Unit]
+Description=GPS position survey-in service with MQTT
+Documentation=https://github.com/MarkAtwood/gpsd-survey-mqtt
+After=network-online.target gpsd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/default/gpsd-survey-mqtt
+ExecStart=/usr/local/bin/gpsd-survey-mqtt
+Restart=on-failure
+RestartSec=10
+
+# State directory for persistent survey data
+StateDirectory=gpsd-survey
+
+[Install]
+WantedBy=multi-user.target
