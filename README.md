@@ -135,6 +135,230 @@ Sensors appear automatically via MQTT discovery:
 - `button.gpsd_survey_{device_id}_survey_reset` — Reset survey
 - `button.gpsd_survey_{device_id}_survey_geocode` — Refresh geocode
 
+## Home Assistant Dashboard
+
+Example Lovelace cards for your dashboard. Replace `my_gps` with your `device_id`.
+
+### Status Glance Card
+
+Quick at-a-glance view of survey status:
+
+```yaml
+type: glance
+title: GPS Survey Status
+columns: 3
+entities:
+  - entity: binary_sensor.gpsd_survey_my_gps_survey_converged
+    name: Converged
+  - entity: sensor.gpsd_survey_my_gps_survey_samples
+    name: Samples
+  - entity: sensor.gpsd_survey_my_gps_survey_completeness
+    name: Coverage
+  - entity: sensor.gpsd_survey_my_gps_survey_accuracy_1s
+    name: Accuracy
+  - entity: sensor.gpsd_survey_my_gps_survey_duration
+    name: Duration
+  - entity: sensor.gpsd_survey_my_gps_location_city
+    name: City
+```
+
+### Survey Details Card
+
+Full survey statistics:
+
+```yaml
+type: entities
+title: Position Survey
+state_color: true
+entities:
+  - entity: binary_sensor.gpsd_survey_my_gps_survey_converged
+    name: Converged
+  - entity: sensor.gpsd_survey_my_gps_survey_completeness
+    name: Completeness
+  - entity: sensor.gpsd_survey_my_gps_survey_samples
+    name: Samples
+  - entity: sensor.gpsd_survey_my_gps_survey_duration
+    name: Duration
+  - entity: sensor.gpsd_survey_my_gps_survey_accuracy_1s
+    name: Accuracy (1σ)
+  - entity: sensor.gpsd_survey_my_gps_survey_altitude_s
+    name: Altitude σ
+  - type: divider
+  - entity: sensor.gpsd_survey_my_gps_survey_latitude
+    name: Latitude
+  - entity: sensor.gpsd_survey_my_gps_survey_longitude
+    name: Longitude
+  - entity: sensor.gpsd_survey_my_gps_survey_altitude
+    name: Altitude
+  - type: divider
+  - entity: button.gpsd_survey_my_gps_survey_reset
+    name: Reset survey
+```
+
+### Political Location Card
+
+```yaml
+type: entities
+title: Political Location
+entities:
+  - entity: sensor.gpsd_survey_my_gps_location_country
+    name: Country
+  - entity: sensor.gpsd_survey_my_gps_location_state
+    name: State
+  - entity: sensor.gpsd_survey_my_gps_location_county
+    name: County
+  - entity: sensor.gpsd_survey_my_gps_location_city
+    name: City
+  - type: divider
+  - entity: button.gpsd_survey_my_gps_survey_geocode
+    name: Refresh geocode
+```
+
+### PLSS Card (US Only)
+
+```yaml
+type: entities
+title: PLSS (Survey Grid)
+entities:
+  - entity: sensor.gpsd_survey_my_gps_plss_meridian
+    name: Meridian
+  - entity: sensor.gpsd_survey_my_gps_plss_township
+    name: Township
+  - entity: sensor.gpsd_survey_my_gps_plss_range
+    name: Range
+  - entity: sensor.gpsd_survey_my_gps_plss_section
+    name: Section
+```
+
+### Gauge Card for Completeness
+
+Visual progress toward full sidereal coverage:
+
+```yaml
+type: gauge
+entity: sensor.gpsd_survey_my_gps_survey_completeness
+name: Sidereal Coverage
+min: 0
+max: 100
+severity:
+  green: 80
+  yellow: 50
+  red: 0
+```
+
+### Gauge Card for Accuracy
+
+Visual indicator of position accuracy:
+
+```yaml
+type: gauge
+entity: sensor.gpsd_survey_my_gps_survey_accuracy_1s
+name: Position Accuracy (1σ)
+min: 0
+max: 20
+severity:
+  green: 0
+  yellow: 5
+  red: 10
+unit: m
+```
+
+### Full Dashboard Example
+
+Complete dashboard YAML combining all cards:
+
+```yaml
+title: GPS Survey
+views:
+  - title: Survey
+    path: survey
+    icon: mdi:crosshairs-gps
+    cards:
+      - type: glance
+        title: Status
+        columns: 3
+        entities:
+          - entity: binary_sensor.gpsd_survey_my_gps_survey_converged
+            name: Converged
+          - entity: sensor.gpsd_survey_my_gps_survey_samples
+            name: Samples
+          - entity: sensor.gpsd_survey_my_gps_survey_completeness
+            name: Coverage
+          - entity: sensor.gpsd_survey_my_gps_survey_accuracy_1s
+            name: Accuracy
+          - entity: sensor.gpsd_survey_my_gps_survey_duration
+            name: Duration
+          - entity: sensor.gpsd_survey_my_gps_location_city
+            name: City
+
+      - type: entities
+        title: Position Survey
+        state_color: true
+        entities:
+          - entity: binary_sensor.gpsd_survey_my_gps_survey_converged
+            name: Converged
+          - entity: sensor.gpsd_survey_my_gps_survey_completeness
+            name: Completeness
+          - entity: sensor.gpsd_survey_my_gps_survey_samples
+            name: Samples
+          - entity: sensor.gpsd_survey_my_gps_survey_duration
+            name: Duration
+          - entity: sensor.gpsd_survey_my_gps_survey_accuracy_1s
+            name: Accuracy (1σ)
+          - entity: sensor.gpsd_survey_my_gps_survey_altitude_s
+            name: Altitude σ
+          - type: divider
+          - entity: sensor.gpsd_survey_my_gps_survey_latitude
+            name: Latitude
+          - entity: sensor.gpsd_survey_my_gps_survey_longitude
+            name: Longitude
+          - entity: sensor.gpsd_survey_my_gps_survey_altitude
+            name: Altitude
+          - type: divider
+          - entity: button.gpsd_survey_my_gps_survey_reset
+            name: Reset survey
+
+      - type: entities
+        title: Political Location
+        entities:
+          - entity: sensor.gpsd_survey_my_gps_location_country
+            name: Country
+          - entity: sensor.gpsd_survey_my_gps_location_state
+            name: State
+          - entity: sensor.gpsd_survey_my_gps_location_county
+            name: County
+          - entity: sensor.gpsd_survey_my_gps_location_city
+            name: City
+          - type: divider
+          - entity: button.gpsd_survey_my_gps_survey_geocode
+            name: Refresh geocode
+
+      - type: entities
+        title: PLSS (Survey Grid)
+        entities:
+          - entity: sensor.gpsd_survey_my_gps_plss_meridian
+            name: Meridian
+          - entity: sensor.gpsd_survey_my_gps_plss_township
+            name: Township
+          - entity: sensor.gpsd_survey_my_gps_plss_range
+            name: Range
+          - entity: sensor.gpsd_survey_my_gps_plss_section
+            name: Section
+```
+
+### Recorder Exclusion (Optional)
+
+If you're publishing frequently and want to reduce database size, exclude high-frequency sensors:
+
+```yaml
+# In configuration.yaml or a package
+recorder:
+  exclude:
+    entities:
+      - sensor.gpsd_survey_my_gps_survey_samples
+      - sensor.gpsd_survey_my_gps_survey_duration
+```
+
 ## Convergence Criteria
 
 The survey is considered "converged" when all conditions are met:
